@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zilkee Vault — Keep your recovered files safe forever</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f0 100%);
+    min-height: 100vh;
+    color: #333;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .topbar {
+    padding: 0.5rem 0 2.5rem;
+  }
+  .logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1D9E75;
+    letter-spacing: -0.5px;
+  }
+  .hero {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-size: 2.1rem;
+    color: #2c3e50;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin-bottom: 1rem;
+  }
+  .hero .lede {
+    font-size: 1.05rem;
+    color: #555;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .pricing-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    padding: 2.25rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .price-block {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+  .price-strike {
+    font-size: 0.95rem;
+    color: #888;
+    text-decoration: line-through;
+    margin-bottom: 0.4rem;
+  }
+  .price-headline {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1D9E75;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .price-headline .price-suffix {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #666;
+    letter-spacing: 0;
+  }
+  .features {
+    list-style: none;
+    margin: 0 0 1.75rem;
+    padding: 0;
+  }
+  .features li {
+    position: relative;
+    padding: 0.5rem 0 0.5rem 1.85rem;
+    font-size: 0.98rem;
+    color: #2c3e50;
+  }
+  .features li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: #1D9E75;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 7.5l3 3 5-6'/%3E%3C/svg%3E");
+    background-size: 0.85rem 0.85rem;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  button.primary {
+    width: 100%;
+    padding: 1rem 1rem;
+    background: #1D9E75;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+    letter-spacing: 0.1px;
+  }
+  button.primary:hover:not(:disabled) { background: #178a64; }
+  button.primary:active:not(:disabled) { background: #137754; }
+  button.primary:disabled {
+    background: #b8d5cb;
+    cursor: not-allowed;
+  }
+  .fine-print {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.83rem;
+    color: #888;
+    line-height: 1.5;
+  }
+  .trust-line {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 2.5rem;
+  }
+  .footer {
+    margin-top: auto;
+    padding-top: 2rem;
+    text-align: center;
+    font-size: 0.83rem;
+    color: #999;
+  }
+  .footer a {
+    color: #1D9E75;
+    text-decoration: none;
+    margin: 0 0.5rem;
+  }
+  .footer a:hover { text-decoration: underline; }
+  .error-banner {
+    background: #fef2f2;
+    color: #c0392b;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+  }
+  .error-banner.hidden { display: none; }
+  @media (max-width: 600px) {
+    .page { padding: 1rem 1rem 2rem; }
+    .topbar { padding: 0.25rem 0 1.5rem; }
+    .hero { margin-bottom: 1.5rem; }
+    .hero h1 { font-size: 1.65rem; }
+    .hero .lede { font-size: 1rem; }
+    .pricing-card { padding: 1.75rem 1.25rem; }
+    .price-headline { font-size: 1.65rem; }
+    .features li { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="logo">Zilkee Vault</div>
+  </header>
+
+  <section class="hero">
+    <h1>Keep your recovered files safe forever.</h1>
+    <p class="lede">Cloud backup for the files you just rescued. First month free &mdash; then $1.99/month.</p>
+  </section>
+
+  <section class="pricing-card">
+    <div class="price-block">
+      <div class="price-strike">$1.99/month</div>
+      <div class="price-headline">$0 <span class="price-suffix">for the first month</span></div>
+    </div>
+    <ul class="features">
+      <li>10 GB of secure cloud storage</li>
+      <li>Access from any device, anytime</li>
+      <li>Files encrypted in transit and at rest</li>
+      <li>Cancel anytime &mdash; no questions asked</li>
+    </ul>
+    <button class="primary" id="subscribe-btn" type="button">Subscribe &mdash; first month free</button>
+    <p class="fine-print">Renews at $1.99/month after the first month. Cancel anytime from your Vault account.</p>
+  </section>
+
+  <p class="trust-line">Trusted by Zilkee customers to safeguard their recovered files.</p>
+
+  <div class="error-banner hidden" id="error-banner" role="alert"></div>
+
+  <footer class="footer">
+    &copy; 2026 Zilkee LLC <a href="#">Terms</a> &middot; <a href="#">Privacy</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const SHOP_DOMAIN = 'fitnetik-zilkee.myshopify.com';
+  const STOREFRONT_TOKEN = 'abad17389df8a580a980545423af5199';
+  const API_VERSION = '2026-04';
+  const VARIANT_GID = 'gid://shopify/ProductVariant/48901203034341';
+  const SELLING_PLAN_GID = 'gid://shopify/SellingPlan/6352961765';
+
+  const CART_CREATE_MUTATION = `mutation CartCreate($input: CartInput!) {
+    cartCreate(input: $input) {
+      cart { id checkoutUrl }
+      userErrors { field message }
+    }
+  }`;
+
+  const subscribeBtn = document.getElementById('subscribe-btn');
+  const errorBanner = document.getElementById('error-banner');
+  const ORIGINAL_LABEL = subscribeBtn.textContent;
+
+  function showError(message) {
+    errorBanner.textContent = message;
+    errorBanner.classList.remove('hidden');
+  }
+  function clearError() {
+    errorBanner.textContent = '';
+    errorBanner.classList.add('hidden');
+  }
+  function resetButton() {
+    subscribeBtn.disabled = false;
+    subscribeBtn.textContent = ORIGINAL_LABEL;
+  }
+
+  async function handleSubscribeClick() {
+    clearError();
+    subscribeBtn.disabled = true;
+    subscribeBtn.textContent = 'Setting up…';
+
+    const variables = {
+      input: {
+        lines: [{
+          merchandiseId: VARIANT_GID,
+          quantity: 1,
+          sellingPlanId: SELLING_PLAN_GID,
+        }],
+      },
+    };
+
+    let res;
+    try {
+      res = await fetch(`https://${SHOP_DOMAIN}/api/${API_VERSION}/graphql.json`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Shopify-Storefront-Access-Token': STOREFRONT_TOKEN,
+        },
+        body: JSON.stringify({ query: CART_CREATE_MUTATION, variables: variables }),
+      });
+    } catch (e) {
+      resetButton();
+      showError('Couldn’t reach checkout. Please check your connection and try again.');
+      return;
+    }
+
+    let body;
+    try {
+      body = await res.json();
+    } catch (e) {
+      resetButton();
+      showError('Unexpected response from checkout. Please try again.');
+      return;
+    }
+
+    if (body.errors && body.errors.length) {
+      resetButton();
+      showError(body.errors[0].message || 'Checkout request failed. Please try again.');
+      return;
+    }
+
+    const result = body.data && body.data.cartCreate;
+    if (!result) {
+      resetButton();
+      showError('Unexpected response from checkout. Please try again.');
+      return;
+    }
+    if (result.userErrors && result.userErrors.length) {
+      resetButton();
+      showError(result.userErrors[0].message || 'Couldn’t start checkout. Please try again.');
+      return;
+    }
+    const checkoutUrl = result.cart && result.cart.checkoutUrl;
+    if (!checkoutUrl) {
+      resetButton();
+      showError('Couldn’t start checkout. Please try again.');
+      return;
+    }
+    window.location.href = checkoutUrl;
+  }
+
+  subscribeBtn.addEventListener('click', handleSubscribeClick);
+})();
+</script>
+</body>
+</html>
