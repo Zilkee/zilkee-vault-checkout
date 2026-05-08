@@ -48,6 +48,17 @@
     max-width: 480px;
     margin: 0 auto;
   }
+  /* Standalone explanatory paragraph between hero and pricing-card.
+     Mirrors .hero .lede typography (1.05rem / #555 / 480px max), freed from
+     the .hero container so it sits as its own block. margin-bottom 2rem
+     matches the hero's own bottom-spacing rhythm before the pricing card. */
+  .vault-intro {
+    text-align: center;
+    font-size: 1.05rem;
+    color: #555;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+  }
   .pricing-card {
     background: white;
     border-radius: 12px;
@@ -165,6 +176,7 @@
     .hero { margin-bottom: 1.5rem; }
     .hero h1 { font-size: 1.65rem; }
     .hero .lede { font-size: 1rem; }
+    .vault-intro { font-size: 1rem; }
     .pricing-card { padding: 1.75rem 1.25rem; }
     .price-headline { font-size: 1.65rem; }
     .features li { font-size: 0.95rem; }
@@ -181,6 +193,8 @@
     <h1>Keep your recovered files safe forever.</h1>
     <p class="lede">Cloud backup for the files you just rescued. First month free &mdash; then $1.99/month.</p>
   </section>
+
+  <p class="vault-intro">Zilkee Vault is private, encrypted online storage for your files. Your photos, documents, and other important files are safely backed up to the cloud &mdash; so you can sign in with your email from any computer, phone, or tablet to view or download them.</p>
 
   <section class="pricing-card">
     <div class="price-block">
@@ -308,5 +322,6 @@
   subscribeBtn.addEventListener('click', handleSubscribeClick);
 })();
 </script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3f940a380f5447019283404e0ac8d75f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
