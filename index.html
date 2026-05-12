@@ -248,6 +248,19 @@
     margin: 0 0.5rem;
   }
   .footer a:hover { text-decoration: underline; }
+  /* Error banner — surfaces cartCreate failures from the one-click flow.
+     Hidden by default; the IIFE toggles .hidden off when a failure happens
+     and resets the button so the customer can retry. */
+  .error-banner {
+    background: #fef2f2;
+    color: #c0392b;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+  }
+  .error-banner.hidden { display: none; }
   @media (max-width: 600px) {
     .page { padding: 1rem 1rem 2rem; }
     .topbar { padding: 0.25rem 0 1.5rem; }
@@ -289,31 +302,168 @@
       <li>Files encrypted in transit and at rest</li>
       <li>Cancel anytime &mdash; no questions asked</li>
     </ul>
-    <!--
-      Annual product href is a best-guess Shopify slug pending Cowork's confirmation
-      of the published product handle. Shopify auto-derives the handle from the
-      product title; "Zilkee Vault Annual" would slugify to "zilkee-vault-annual",
-      consistent with the existing monthly product at /products/zilkee-vault.
-      If Cowork chose a different title (e.g. "Zilkee Vault — Annual" or
-      "Zilkee Vault Yearly"), update this href before opening the PR.
-    -->
-    <a class="primary" href="https://zilkee.com/products/zilkee-vault-annual">Get a year of Zilkee Vault for $29</a>
+    <a class="primary" data-subscribe-tier="annual" href="https://www.zilkee.com/products/zilkee-vault-annual">Get a year of Zilkee Vault for $29</a>
     <p class="fine-print">Renews yearly at $29. Cancel anytime from your Vault account.</p>
   </section>
 
   <section class="tier-monthly">
     <div class="tier-monthly-label">Prefer to pay monthly?</div>
     <div class="tier-monthly-price">$2.99 <span class="price-suffix">/ month</span></div>
-    <a class="secondary" href="https://zilkee.com/products/zilkee-vault">Subscribe monthly instead</a>
+    <a class="secondary" data-subscribe-tier="monthly" href="https://www.zilkee.com/products/zilkee-vault">Subscribe monthly instead</a>
   </section>
 
   <p class="trust-line">Trusted by Zilkee customers to safeguard their recovered files.</p>
+
+  <div class="error-banner hidden" id="error-banner" role="alert"></div>
 
   <footer class="footer">
     &copy; 2026 Zilkee LLC <a href="#">Terms</a> &middot; <a href="#">Privacy</a>
   </footer>
 </div>
 
+<script>
+// One-click cartCreate flow for both Vault tiers.
+//
+// Progressive enhancement: the two CTAs are plain <a href> links that point at
+// their Shopify product pages. If JS fails to load, the customer still gets a
+// working purchase path via the storefront. When JS is available, this script
+// intercepts the click, calls Shopify Storefront API cartCreate with the right
+// variant + selling plan for the tier, and redirects straight to the
+// Shopify-hosted checkout — skipping the product page entirely.
+//
+// Tier configs are keyed by the data-subscribe-tier attribute on the CTA.
+// To add a new tier, add an entry to TIERS and an anchor with the same key.
+(function(){
+  const SHOP_DOMAIN = 'fitnetik-zilkee.myshopify.com';
+  const STOREFRONT_TOKEN = 'abad17389df8a580a980545423af5199';
+  const API_VERSION = '2026-04';
+
+  const TIERS = {
+    annual: {
+      variant:     'gid://shopify/ProductVariant/48901315494117',
+      sellingPlan: 'gid://shopify/SellingPlan/6338674917',
+    },
+    monthly: {
+      variant:     'gid://shopify/ProductVariant/48901203034341',
+      sellingPlan: 'gid://shopify/SellingPlan/6352961765',
+    },
+  };
+
+  const CART_CREATE_MUTATION = `mutation CartCreate($input: CartInput!) {
+    cartCreate(input: $input) {
+      cart { id checkoutUrl }
+      userErrors { field message }
+    }
+  }`;
+
+  const errorBanner = document.getElementById('error-banner');
+
+  function showError(message) {
+    if (!errorBanner) return;
+    errorBanner.textContent = message;
+    errorBanner.classList.remove('hidden');
+  }
+  function clearError() {
+    if (!errorBanner) return;
+    errorBanner.textContent = '';
+    errorBanner.classList.add('hidden');
+  }
+
+  async function handleSubscribeClick(event) {
+    const btn = event.currentTarget;
+    const tier = btn.dataset.subscribeTier;
+    const config = TIERS[tier];
+    // Unknown tier shouldn't be possible (we wire querySelectorAll on the
+    // attribute) but defend anyway: fall back to the anchor's href so the
+    // customer still lands on the product page.
+    if (!config) return;
+
+    event.preventDefault();
+    clearError();
+
+    const originalLabel = btn.textContent;
+    btn.setAttribute('aria-busy', 'true');
+    // pointer-events:none is the only reliable way to "disable" an <a> — the
+    // disabled attribute doesn't apply to anchors. Saved + restored on reset
+    // so we don't permanently override any inline style the page may set.
+    const originalPointerEvents = btn.style.pointerEvents;
+    btn.style.pointerEvents = 'none';
+    btn.textContent = 'Setting up…';
+
+    function reset() {
+      btn.removeAttribute('aria-busy');
+      btn.style.pointerEvents = originalPointerEvents;
+      btn.textContent = originalLabel;
+    }
+
+    let res;
+    try {
+      res = await fetch(`https://${SHOP_DOMAIN}/api/${API_VERSION}/graphql.json`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Shopify-Storefront-Access-Token': STOREFRONT_TOKEN,
+        },
+        body: JSON.stringify({
+          query: CART_CREATE_MUTATION,
+          variables: {
+            input: {
+              lines: [{
+                merchandiseId: config.variant,
+                quantity: 1,
+                sellingPlanId: config.sellingPlan,
+              }],
+            },
+          },
+        }),
+      });
+    } catch (e) {
+      reset();
+      showError("Couldn't reach checkout. Please check your connection and try again.");
+      return;
+    }
+
+    let body;
+    try {
+      body = await res.json();
+    } catch (e) {
+      reset();
+      showError('Unexpected response from checkout. Please try again.');
+      return;
+    }
+
+    if (body.errors && body.errors.length) {
+      reset();
+      showError(body.errors[0].message || 'Checkout request failed. Please try again.');
+      return;
+    }
+
+    const result = body.data && body.data.cartCreate;
+    if (!result) {
+      reset();
+      showError('Unexpected response from checkout. Please try again.');
+      return;
+    }
+    if (result.userErrors && result.userErrors.length) {
+      reset();
+      showError(result.userErrors[0].message || "Couldn't start checkout. Please try again.");
+      return;
+    }
+    const checkoutUrl = result.cart && result.cart.checkoutUrl;
+    if (!checkoutUrl) {
+      reset();
+      showError("Couldn't start checkout. Please try again.");
+      return;
+    }
+    window.location.href = checkoutUrl;
+  }
+
+  document.querySelectorAll('[data-subscribe-tier]').forEach((el) => {
+    el.addEventListener('click', handleSubscribeClick);
+  });
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3f940a380f5447019283404e0ac8d75f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
