@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Cloud backup for the files you just rescued. First month free — then $1.99/month.">
+<meta name="description" content="Cloud backup for the files you just rescued. $29/year (save 19%) or $2.99/month. Cancel anytime.">
 <link rel="canonical" href="https://vault.zilkee.com">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vault.zilkee.com">
 <meta property="og:title" content="Zilkee Vault — Keep your recovered files safe forever">
-<meta property="og:description" content="Cloud backup for the files you just rescued. First month free — then $1.99/month.">
+<meta property="og:description" content="Cloud backup for the files you just rescued. $29/year (save 19%) or $2.99/month. Cancel anytime.">
 <meta property="og:site_name" content="Zilkee">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary">
 <meta name="twitter:url" content="https://vault.zilkee.com">
 <meta name="twitter:title" content="Zilkee Vault — Keep your recovered files safe forever">
-<meta name="twitter:description" content="Cloud backup for the files you just rescued. First month free — then $1.99/month.">
+<meta name="twitter:description" content="Cloud backup for the files you just rescued. $29/year (save 19%) or $2.99/month. Cancel anytime.">
 
 <title>Zilkee Vault — Keep your recovered files safe forever</title>
 <style>
@@ -130,7 +130,10 @@
     background-position: center;
     background-repeat: no-repeat;
   }
-  button.primary {
+  /* .primary works on both <button> and <a> so tier CTAs can be product-page
+     links without losing the button look. */
+  .primary {
+    display: block;
     width: 100%;
     padding: 1rem 1rem;
     background: #1D9E75;
@@ -141,14 +144,83 @@
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
+    text-align: center;
+    text-decoration: none;
     transition: background 0.15s;
     letter-spacing: 0.1px;
   }
-  button.primary:hover:not(:disabled) { background: #178a64; }
-  button.primary:active:not(:disabled) { background: #137754; }
-  button.primary:disabled {
+  .primary:hover:not(:disabled) { background: #178a64; }
+  .primary:active:not(:disabled) { background: #137754; }
+  .primary:disabled {
     background: #b8d5cb;
     cursor: not-allowed;
+  }
+  /* Secondary (outlined) button — used by the monthly tier so the annual
+     plan stays the prominent CTA. Visually defers without disappearing. */
+  .secondary {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: white;
+    color: #1D9E75;
+    border: 1.5px solid #1D9E75;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.15s;
+    letter-spacing: 0.1px;
+  }
+  .secondary:hover { background: #f0faf6; }
+  .secondary:active { background: #e1f5ee; }
+  /* Annual tier "Best value" pill, centered above the price block. */
+  .tier-badge {
+    display: inline-block;
+    background: #1D9E75;
+    color: white;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  /* Small text under the headline price ("~$2.42/month — billed yearly"). */
+  .price-sub {
+    font-size: 0.95rem;
+    color: #666;
+    margin-top: 0.5rem;
+  }
+  /* Secondary tier card — same baseline as .pricing-card but visually
+     muted: thinner shadow, smaller padding, dimmer text. */
+  .tier-monthly {
+    background: white;
+    border: 1px solid #e1e6ec;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+  .tier-monthly-label {
+    font-size: 0.92rem;
+    color: #888;
+    margin-bottom: 0.5rem;
+  }
+  .tier-monthly-price {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+  }
+  .tier-monthly-price .price-suffix {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #888;
   }
   .fine-print {
     text-align: center;
@@ -176,16 +248,6 @@
     margin: 0 0.5rem;
   }
   .footer a:hover { text-decoration: underline; }
-  .error-banner {
-    background: #fef2f2;
-    color: #c0392b;
-    padding: 0.85rem 1rem;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    margin-bottom: 1.25rem;
-    text-align: center;
-  }
-  .error-banner.hidden { display: none; }
   @media (max-width: 600px) {
     .page { padding: 1rem 1rem 2rem; }
     .topbar { padding: 0.25rem 0 1.5rem; }
@@ -196,6 +258,8 @@
     .pricing-card { padding: 1.75rem 1.25rem; }
     .price-headline { font-size: 1.65rem; }
     .features li { font-size: 0.95rem; }
+    .tier-monthly { padding: 1.2rem 1rem; }
+    .tier-monthly-price { font-size: 1.2rem; }
   }
 </style>
 </head>
@@ -207,15 +271,17 @@
 
   <section class="hero">
     <h1>Keep your recovered files safe forever.</h1>
-    <p class="lede">Cloud backup for the files you just rescued. First month free &mdash; then $1.99/month.</p>
+    <p class="lede">Cloud backup for the files you just rescued. $29/year (save 19%) or $2.99/month. Cancel anytime.</p>
   </section>
 
   <p class="vault-intro">Zilkee Vault is private, encrypted online storage for your files. Your photos, documents, and other important files are safely backed up to the cloud, so you can sign in with your email from any computer, phone, or tablet to view or download them.</p>
 
   <section class="pricing-card">
     <div class="price-block">
-      <div class="price-strike">$1.99/month</div>
-      <div class="price-headline">$0 <span class="price-suffix">for the first month</span></div>
+      <div class="tier-badge">Best value &middot; Save 19%</div>
+      <div class="price-strike">$35.88/year if billed monthly</div>
+      <div class="price-headline">$29 <span class="price-suffix">/ year</span></div>
+      <div class="price-sub">About $2.42/month, billed once a year</div>
     </div>
     <ul class="features">
       <li>50 GB of secure cloud storage</li>
@@ -223,121 +289,31 @@
       <li>Files encrypted in transit and at rest</li>
       <li>Cancel anytime &mdash; no questions asked</li>
     </ul>
-    <button class="primary" id="subscribe-btn" type="button">Subscribe &mdash; first month free</button>
-    <p class="fine-print">Renews at $1.99/month after the first month. Cancel anytime from your Vault account.</p>
+    <!--
+      Annual product href is a best-guess Shopify slug pending Cowork's confirmation
+      of the published product handle. Shopify auto-derives the handle from the
+      product title; "Zilkee Vault Annual" would slugify to "zilkee-vault-annual",
+      consistent with the existing monthly product at /products/zilkee-vault.
+      If Cowork chose a different title (e.g. "Zilkee Vault — Annual" or
+      "Zilkee Vault Yearly"), update this href before opening the PR.
+    -->
+    <a class="primary" href="https://zilkee.com/products/zilkee-vault-annual">Get a year of Zilkee Vault for $29</a>
+    <p class="fine-print">Renews yearly at $29. Cancel anytime from your Vault account.</p>
+  </section>
+
+  <section class="tier-monthly">
+    <div class="tier-monthly-label">Prefer to pay monthly?</div>
+    <div class="tier-monthly-price">$2.99 <span class="price-suffix">/ month</span></div>
+    <a class="secondary" href="https://zilkee.com/products/zilkee-vault">Subscribe monthly instead</a>
   </section>
 
   <p class="trust-line">Trusted by Zilkee customers to safeguard their recovered files.</p>
-
-  <div class="error-banner hidden" id="error-banner" role="alert"></div>
 
   <footer class="footer">
     &copy; 2026 Zilkee LLC <a href="#">Terms</a> &middot; <a href="#">Privacy</a>
   </footer>
 </div>
 
-<script>
-(function(){
-  const SHOP_DOMAIN = 'fitnetik-zilkee.myshopify.com';
-  const STOREFRONT_TOKEN = 'abad17389df8a580a980545423af5199';
-  const API_VERSION = '2026-04';
-  const VARIANT_GID = 'gid://shopify/ProductVariant/48901203034341';
-  const SELLING_PLAN_GID = 'gid://shopify/SellingPlan/6352961765';
-
-  const CART_CREATE_MUTATION = `mutation CartCreate($input: CartInput!) {
-    cartCreate(input: $input) {
-      cart { id checkoutUrl }
-      userErrors { field message }
-    }
-  }`;
-
-  const subscribeBtn = document.getElementById('subscribe-btn');
-  const errorBanner = document.getElementById('error-banner');
-  const ORIGINAL_LABEL = subscribeBtn.textContent;
-
-  function showError(message) {
-    errorBanner.textContent = message;
-    errorBanner.classList.remove('hidden');
-  }
-  function clearError() {
-    errorBanner.textContent = '';
-    errorBanner.classList.add('hidden');
-  }
-  function resetButton() {
-    subscribeBtn.disabled = false;
-    subscribeBtn.textContent = ORIGINAL_LABEL;
-  }
-
-  async function handleSubscribeClick() {
-    clearError();
-    subscribeBtn.disabled = true;
-    subscribeBtn.textContent = 'Setting up…';
-
-    const variables = {
-      input: {
-        lines: [{
-          merchandiseId: VARIANT_GID,
-          quantity: 1,
-          sellingPlanId: SELLING_PLAN_GID,
-        }],
-      },
-    };
-
-    let res;
-    try {
-      res = await fetch(`https://${SHOP_DOMAIN}/api/${API_VERSION}/graphql.json`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'X-Shopify-Storefront-Access-Token': STOREFRONT_TOKEN,
-        },
-        body: JSON.stringify({ query: CART_CREATE_MUTATION, variables: variables }),
-      });
-    } catch (e) {
-      resetButton();
-      showError('Couldn’t reach checkout. Please check your connection and try again.');
-      return;
-    }
-
-    let body;
-    try {
-      body = await res.json();
-    } catch (e) {
-      resetButton();
-      showError('Unexpected response from checkout. Please try again.');
-      return;
-    }
-
-    if (body.errors && body.errors.length) {
-      resetButton();
-      showError(body.errors[0].message || 'Checkout request failed. Please try again.');
-      return;
-    }
-
-    const result = body.data && body.data.cartCreate;
-    if (!result) {
-      resetButton();
-      showError('Unexpected response from checkout. Please try again.');
-      return;
-    }
-    if (result.userErrors && result.userErrors.length) {
-      resetButton();
-      showError(result.userErrors[0].message || 'Couldn’t start checkout. Please try again.');
-      return;
-    }
-    const checkoutUrl = result.cart && result.cart.checkoutUrl;
-    if (!checkoutUrl) {
-      resetButton();
-      showError('Couldn’t start checkout. Please try again.');
-      return;
-    }
-    window.location.href = checkoutUrl;
-  }
-
-  subscribeBtn.addEventListener('click', handleSubscribeClick);
-})();
-</script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3f940a380f5447019283404e0ac8d75f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
